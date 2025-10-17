@@ -33,6 +33,7 @@ class CLI:
         print("  /help          - Show available commands")
         print("  /search <text> - Search previous responses")
         print("  /recent        - Show recent responses")
+        print("  /response <id> - Show response by ID")
         print("  quit           - Exit the application")
         print("-" * 50)
 
@@ -111,6 +112,9 @@ class CLI:
             self._show_help()
         elif cmd == "stats":
             self._show_stats()
+        elif cmd == "response" and len(parts) > 1 and parts[1].isdigit():
+            response_id = int(parts[1])
+            self.show_response(response_id)
         elif cmd.startswith("id/") and len(cmd) > 3:
             try:
                 response_id = int(cmd[3:])
@@ -128,6 +132,7 @@ class CLI:
         print("="*50)
         print("/search <keywords>    - Search responses by keywords")
         print("/recent [limit]       - Show recent responses (default: 5)")
+        print("/response <id>        - Show the LLM response for a specific ID")
         print("/id/<number>          - Show details for specific response ID")
         print("/stats                 - Show database statistics")
         print("/help                  - Show this help message")
@@ -251,6 +256,25 @@ class CLI:
 
         except Exception as e:
             print(f"Failed to retrieve response details: {e}")
+
+    def show_response(self, response_id: int) -> None:
+        """Show the LLM response for a specific response ID.
+
+        Args:
+            response_id: Database ID of the response
+        """
+        try:
+            result = self.db_manager.get_response_by_id(response_id)
+
+            if not result:
+                print(f"No response found with ID: {response_id}")
+                return
+
+            print(f"\nResponse (ID: {response_id}):\n")
+            print(result.get('response_text', 'No response text available'))
+
+        except Exception as e:
+            print(f"Failed to retrieve response: {e}")
 
 
 def create_cli_from_args(args: argparse.Namespace) -> CLI:
