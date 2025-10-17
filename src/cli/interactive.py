@@ -271,7 +271,7 @@ class CLI:
                 return
 
             print(f"\nResponse (ID: {response_id}):\n")
-            print(result.get('response_text', 'No response text available'))
+            print(result.get('response_text', "No response text available"))
 
         except Exception as e:
             print(f"Failed to retrieve response: {e}")
